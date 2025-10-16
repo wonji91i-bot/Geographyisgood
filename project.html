@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고등학교 통합사회 경제 퀴즈</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 커스텀 스타일 및 폰트 설정 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f7f9fb;
+        }
+        .quiz-option-btn {
+            @apply w-full p-4 mb-3 text-left border rounded-xl transition duration-300 ease-in-out shadow-sm
+                   hover:bg-blue-50 hover:border-blue-500 hover:shadow-md bg-white border-gray-200 text-gray-800 font-medium;
+        }
+        .quiz-option-btn.selected {
+            @apply ring-4 ring-blue-300 border-blue-600;
+        }
+        .correct-answer {
+            @apply bg-green-100 border-green-600 text-green-800 font-bold;
+        }
+        .incorrect-answer {
+            @apply bg-red-100 border-red-600 text-red-800 font-bold;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="quiz-container" class="w-full max-w-lg bg-white rounded-3xl shadow-2xl p-8 space-y-6">
+        <h1 class="text-3xl font-bold text-center text-gray-800 border-b pb-3 mb-6">
+            통합사회 경제 파트 퀴즈
+        </h1>
+
+        <!-- 문제 번호 및 내용 -->
+        <div class="bg-blue-50 p-4 rounded-xl shadow-inner">
+            <p id="question-number" class="text-sm font-semibold text-blue-600 mb-2"></p>
+            <p id="question-text" class="text-xl font-medium text-gray-900 leading-relaxed"></p>
+        </div>
+
+        <!-- 선택지 영역 -->
+        <div id="options-container" class="space-y-3">
+            <!-- 옵션 버튼들이 여기에 추가됩니다. -->
+        </div>
+
+        <!-- 해설 및 결과 영역 -->
+        <div id="feedback-container" class="pt-4 border-t border-gray-200 hidden">
+            <div id="feedback-message" class="text-lg font-bold p-3 rounded-lg mb-4 transition duration-500"></div>
+            <div id="explanation-text" class="text-gray-700 bg-gray-50 p-4 rounded-xl shadow-sm text-sm"></div>
+            <button id="next-button" onclick="nextQuestion()" class="mt-5 w-full bg-blue-600 text-white p-3 rounded-xl font-semibold hover:bg-blue-700 transition duration-300 shadow-lg">
+                다음 문제로
+            </button>
+        </div>
+
+        <!-- 최종 점수 영역 -->
+        <div id="score-container" class="text-center pt-8 border-t border-gray-200 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-3">퀴즈 완료!</h2>
+            <p class="text-4xl font-extrabold text-blue-600" id="final-score"></p>
+            <p class="text-lg text-gray-600 mt-2">수고하셨습니다. 경제 개념을 잘 이해하고 있군요!</p>
+            <button onclick="initializeQuiz()" class="mt-6 bg-green-500 text-white p-3 rounded-xl font-semibold hover:bg-green-600 transition duration-300 shadow-lg">
+                다시 시작하기
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 퀴즈 데이터 (고등학교 통합사회2 경제 관련 내용)
+        const quizData = [
+            {
+                question: "사람들의 욕구는 무한하지만, 이를 충족시켜 줄 자원이 부족할 때 발생하는 경제의 기본 원리는 무엇인가요?",
+                options: ["기회비용", "합리적 선택", "희소성의 법칙", "수요와 공급"],
+                answerIndex: 2,
+                explanation: "희소성의 법칙은 자원의 양이 인간의 욕구보다 상대적으로 부족하여 발생하는 현상을 말하며, 이는 모든 경제 문제의 출발점이 됩니다."
+            },
+            {
+                question: "합리적 선택의 기준이 되는, 어떤 선택을 함으로써 포기해야 하는 다른 선택지들의 가치 중 가장 큰 것을 무엇이라고 하는가?",
+                options: ["매몰 비용", "기회비용", "순편익", "편익 분석"],
+                answerIndex: 1,
+                explanation: "기회비용(Opportunity Cost)은 하나의 선택으로 인해 포기한 다른 선택들 중 가장 가치가 높은 것을 의미하며, 합리적 선택의 주요 고려 요소입니다."
+            },
+            {
+                question: "시장에서 수요량과 공급량이 일치하여 가격이 더 이상 변동하지 않고 안정되는 지점을 무엇이라고 하는가?",
+                options: ["최고 가격", "균형 가격", "시장 가격", "최저 가격"],
+                answerIndex: 1,
+                explanation: "수요와 공급의 곡선이 만나는 지점에서 결정되는 가격을 균형 가격(Equilibrium Price)이라고 하며, 이 지점에서 거래량도 균형 거래량이 됩니다."
+            },
+            {
+                question: "다음 중 시장 경제 체제의 특징이라고 볼 수 없는 것은?",
+                options: ["생산 수단의 사유 재산 인정", "정부의 자원 배분 역할이 매우 중요함", "가격 기구에 의한 자원 배분", "개인의 경제적 자유와 창의성 보장"],
+                answerIndex: 1,
+                explanation: "시장 경제 체제에서는 가격 기구(시장)가 자원 배분의 핵심 역할을 하며, 정부의 역할은 주로 시장 실패 보완 등 제한적입니다. 정부의 자원 배분 역할이 매우 중요한 것은 계획 경제 체제의 특징입니다."
+            },
+            {
+                question: "정부나 공공 기관이 세금 등으로 재원을 마련하여 제공하는 서비스로, 여러 사람이 함께 이용해도 한 사람의 소비가 다른 사람의 소비를 방해하지 않는(비경합성) 재화는?",
+                options: ["사적 재화", "공공재", "중간재", "자유재"],
+                answerIndex: 1,
+                explanation: "공공재(Public Goods)는 비경합성과 비배제성의 특성을 가지며, 국방, 치안, 공원 등이 대표적입니다. 이로 인해 시장에서 충분히 공급되기 어려워 주로 정부가 공급합니다."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false; // 중복 클릭 방지 플래그
+
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackContainerEl = document.getElementById('feedback-container');
+        const feedbackMessageEl = document.getElementById('feedback-message');
+        const explanationTextEl = document.getElementById('explanation-text');
+        const scoreContainerEl = document.getElementById('score-container');
+        const finalScoreEl = document.getElementById('final-score');
+        const nextButtonEl = document.getElementById('next-button');
+
+        // 퀴즈 초기화
+        function initializeQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            isAnswered = false;
+
+            // UI 상태 초기화
+            scoreContainerEl.classList.add('hidden');
+            feedbackContainerEl.classList.add('hidden');
+            nextButtonEl.innerText = "다음 문제로";
+
+            loadQuestion();
+        }
+
+        // 문제 로드 및 표시
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizData.length) {
+                showScore();
+                return;
+            }
+
+            const currentQuiz = quizData[currentQuestionIndex];
+            
+            // UI 업데이트
+            questionNumberEl.textContent = `문제 ${currentQuestionIndex + 1} / ${quizData.length}`;
+            questionTextEl.textContent = currentQuiz.question;
+            optionsContainerEl.innerHTML = '';
+            
+            // 피드백/다음 버튼 숨기기
+            feedbackContainerEl.classList.add('hidden');
+            feedbackMessageEl.className = 'text-lg font-bold p-3 rounded-lg mb-4 transition duration-500';
+            explanationTextEl.textContent = '';
+            
+            isAnswered = false; // 답변 상태 초기화
+
+            // 옵션 버튼 생성
+            currentQuiz.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = `${index + 1}. ${option}`;
+                button.className = 'quiz-option-btn';
+                button.onclick = () => checkAnswer(index, button);
+                optionsContainerEl.appendChild(button);
+            });
+
+            // 마지막 문제일 경우 버튼 텍스트 변경
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextButtonEl.innerText = "결과 확인하기";
+            } else {
+                nextButtonEl.innerText = "다음 문제로";
+            }
+        }
+
+        // 정답 확인
+        function checkAnswer(selectedIndex, selectedButton) {
+            if (isAnswered) return; // 이미 답변했으면 무시
+            isAnswered = true;
+
+            const currentQuiz = quizData[currentQuestionIndex];
+            const isCorrect = selectedIndex === currentQuiz.answerIndex;
+            
+            // 모든 버튼 비활성화 및 스타일 초기화
+            Array.from(optionsContainerEl.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('selected');
+            });
+
+            // 선택된 버튼 스타일 적용
+            selectedButton.classList.add('selected');
+
+            // 피드백 메시지 및 스타일 설정
+            if (isCorrect) {
+                score++;
+                feedbackMessageEl.textContent = '정답입니다! 😊';
+                feedbackMessageEl.classList.add('correct-answer');
+                feedbackMessageEl.classList.remove('incorrect-answer');
+            } else {
+                feedbackMessageEl.textContent = '아쉽지만 오답입니다. 😥';
+                feedbackMessageEl.classList.add('incorrect-answer');
+                feedbackMessageEl.classList.remove('correct-answer');
+                
+                // 정답 표시 (정답은 초록색으로 하이라이트)
+                optionsContainerEl.children[currentQuiz.answerIndex].classList.add('correct-answer');
+                optionsContainerEl.children[currentQuiz.answerIndex].classList.remove('bg-white');
+            }
+            
+            // 해설 표시
+            explanationTextEl.textContent = `[해설]: ${currentQuiz.explanation}`;
+            feedbackContainerEl.classList.remove('hidden');
+        }
+
+        // 다음 문제로 이동
+        function nextQuestion() {
+            if (!isAnswered) return; // 답변을 해야 넘어갈 수 있음
+
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        // 최종 점수 표시
+        function showScore() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            scoreContainerEl.classList.remove('hidden');
+            finalScoreEl.textContent = `${score} / ${quizData.length} 점`;
+            document.getElementById('quiz-container').classList.remove('hidden');
+        }
+
+        // 페이지 로드 시 퀴즈 시작
+        window.onload = initializeQuiz;
+    </script>
+</body>
+</html>
